@@ -1,0 +1,266 @@
+-- UI Yaradılması
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local CloseButton = Instance.new("TextButton")
+local FlyButton = Instance.new("TextButton")
+local JumpButton = Instance.new("TextButton")
+local OpenButton = Instance.new("TextButton")
+
+-- Mobil Fly Düymələri
+local MobileFlyControls = Instance.new("Frame")
+local FlyUp = Instance.new("TextButton")
+local FlyDown = Instance.new("TextButton")
+
+-- UI Ayarları
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.ResetOnSpawn = false
+
+-- Menyu Açma Düyməsi
+OpenButton.Name = "OpenButton"
+OpenButton.Parent = ScreenGui
+OpenButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+OpenButton.Position = UDim2.new(0, 10, 0.4, 0)
+OpenButton.Size = UDim2.new(0, 70, 0, 40)
+OpenButton.Font = Enum.Font.SourceSansBold
+OpenButton.Text = "Yusif"
+OpenButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OpenButton.TextSize = 16
+OpenButton.Visible = false
+OpenButton.BorderSizePixel = 0
+
+-- Əsas Menyu Paneli
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BackgroundTransparency = 0.1
+MainFrame.Position = UDim2.new(0.5, -90, 0.4, -60)
+MainFrame.Size = UDim2.new(0, 180, 0, 130)
+MainFrame.BorderSizePixel = 0
+
+-- Başlıq (Yusif) - Buradan tutub hərəkət etdirilir
+Title.Name = "Title"
+Title.Parent = MainFrame
+Title.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Font = Enum.Font.SourceSansBold
+Title.Text = "Yusif"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+
+-- Bağlama Düyməsi (X)
+CloseButton.Name = "CloseButton"
+CloseButton.Parent = MainFrame
+CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseButton.Position = UDim2.new(1, -30, 0, 0)
+CloseButton.Size = UDim2.new(0, 30, 0, 30)
+CloseButton.Font = Enum.Font.SourceSansBold
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 16
+CloseButton.BorderSizePixel = 0
+
+-- Fly Düyməsi
+FlyButton.Name = "FlyButton"
+FlyButton.Parent = MainFrame
+FlyButton.BackgroundColor3 = Color3.fromRGB(50, 120, 50)
+FlyButton.Position = UDim2.new(0.05, 0, 0.3, 0)
+FlyButton.Size = UDim2.new(0.9, 0, 0, 30)
+FlyButton.Font = Enum.Font.SourceSansBold
+FlyButton.Text = "Fly: OFF"
+FlyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlyButton.TextSize = 14
+
+-- Infinity Jump Düyməsi
+JumpButton.Name = "JumpButton"
+JumpButton.Parent = MainFrame
+JumpButton.BackgroundColor3 = Color3.fromRGB(50, 50, 120)
+JumpButton.Position = UDim2.new(0.05, 0, 0.65, 0)
+JumpButton.Size = UDim2.new(0.9, 0, 0, 30)
+JumpButton.Font = Enum.Font.SourceSansBold
+JumpButton.Text = "Infinity Jump: OFF"
+JumpButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+JumpButton.TextSize = 14
+
+-- Mobil Uçuş Düymələri
+MobileFlyControls.Name = "MobileFlyControls"
+MobileFlyControls.Parent = ScreenGui
+MobileFlyControls.BackgroundTransparency = 1
+MobileFlyControls.Position = UDim2.new(0.85, -40, 0.5, -50)
+MobileFlyControls.Size = UDim2.new(0, 60, 0, 110)
+MobileFlyControls.Visible = false
+
+FlyUp.Name = "FlyUp"
+FlyUp.Parent = MobileFlyControls
+FlyUp.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+FlyUp.BackgroundTransparency = 0.4
+FlyUp.Size = UDim2.new(1, 0, 0, 50)
+FlyUp.Font = Enum.Font.SourceSansBold
+FlyUp.Text = "▲"
+FlyUp.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlyUp.TextSize = 24
+
+FlyDown.Name = "FlyDown"
+FlyDown.Parent = MobileFlyControls
+FlyDown.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+FlyDown.BackgroundTransparency = 0.4
+FlyDown.Position = UDim2.new(0, 0, 0, 60)
+FlyDown.Size = UDim2.new(1, 0, 0, 50)
+FlyDown.Font = Enum.Font.SourceSansBold
+FlyDown.Text = "▼"
+FlyDown.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlyDown.TextSize = 24
+
+-- Mobil Sensor Ekran üçün Sürüşdürmə (Drag) Funksiyası
+local UserInputService = game:GetService("RunService")
+local isDragging = false
+local dragStartPos = nil
+local frameStartPos = nil
+
+MainFrame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		isDragging = true
+		dragStartPos = input.Position
+		frameStartPos = MainFrame.Position
+	end
+end)
+
+MainFrame.InputChanged:Connect(function(input)
+	if (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) and isDragging then
+		local delta = input.Position - dragStartPos
+		MainFrame.Position = UDim2.new(
+			frameStartPos.X.Scale,
+			frameStartPos.X.Offset + delta.X,
+			frameStartPos.Y.Scale,
+			frameStartPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+MainFrame.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		isDragging = false
+	end
+end)
+
+-- Açma / Bağlama Funksiyaları
+CloseButton.MouseButton1Click:Connect(function()
+	MainFrame.Visible = false
+	OpenButton.Visible = true
+end)
+
+OpenButton.MouseButton1Click:Connect(function()
+	MainFrame.Visible = true
+	OpenButton.Visible = false
+end)
+
+-- SCRIPT FUNKSİYALARI
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+
+-- 1. Mobil Uçma (Fly) Sistemi
+local flying = false
+local flySpeed = 45
+local c_conn
+local moveUp = false
+local moveDown = false
+
+FlyUp.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then moveUp = true end
+end)
+FlyUp.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then moveUp = false end
+end)
+FlyDown.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then moveDown = true end
+end)
+FlyDown.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then moveDown = false end
+end)
+
+local function startFly()
+	local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+	local root = character:WaitForChild("HumanoidRootPart")
+	local humanoid = character:WaitForChild("Humanoid")
+	
+	local bv = Instance.new("BodyVelocity")
+	bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+	bv.Velocity = Vector3.new(0, 0, 0)
+	bv.Parent = root
+	
+	local bg = Instance.new("BodyGyro")
+	bg.MaxTorque = Vector3.new(1e5, 1e5, 1e5)
+	bg.CFrame = root.CFrame
+	bg.Parent = root
+	
+	humanoid.PlatformStand = true
+	
+	c_conn = UIS.InputChanged:Connect(function()
+		if not flying or not root.Parent then 
+			bv:Destroy()
+			bg:Destroy()
+			humanoid.PlatformStand = false
+			if c_conn then c_conn:Disconnect() end
+			return 
+		end
+		
+		local cam = workspace.CurrentCamera
+		local moveDir = humanoid.MoveDirection
+		local velocity = Vector3.new(0,0,0)
+		
+		if moveDir.Magnitude > 0 then
+			velocity = cam.CFrame:VectorToWorldSpace(Vector3.new(moveDir.X, 0, moveDir.Z)) * flySpeed
+		end
+		
+		if moveUp then
+			velocity = velocity + Vector3.new(0, flySpeed, 0)
+		elseif moveDown then
+			velocity = velocity + Vector3.new(0, -flySpeed, 0)
+		end
+		
+		bv.Velocity = velocity
+		bg.CFrame = cam.CFrame
+	end)
+end
+
+FlyButton.MouseButton1Click:Connect(function()
+	flying = not flying
+	if flying then
+		FlyButton.Text = "Fly: ON"
+		FlyButton.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
+		MobileFlyControls.Visible = true
+		startFly()
+	else
+		FlyButton.Text = "Fly: OFF"
+		FlyButton.BackgroundColor3 = Color3.fromRGB(50, 120, 50)
+		MobileFlyControls.Visible = false
+		moveUp = false
+		moveDown = false
+	end
+end)
+
+-- 2. Mobil Infinity Jump Sistemi
+local infJump = false
+local jumpConn
+
+jumpConn = UIS.JumpRequest:Connect(function()
+	if infJump then
+		local character = LocalPlayer.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+		end
+	end
+end)
+
+JumpButton.MouseButton1Click:Connect(function()
+	infJump = not infJump
+	if infJump then
+		JumpButton.Text = "Infinity Jump: ON"
+		JumpButton.BackgroundColor3 = Color3.fromRGB(0, 0, 180)
+	else
+		JumpButton.Text = "Infinity Jump: OFF"
+		JumpButton.BackgroundColor3 = Color3.fromRGB(50, 50, 120)
+	end
+end)
